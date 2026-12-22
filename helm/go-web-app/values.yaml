@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: devopsproject1acr.azurecr.io/go-web-app
-  tag: v1
+  tag: "81f4dd9ca3477c29f6fad4a59565339503adf037"
   pullPolicy: IfNotPresent
 
 service:
