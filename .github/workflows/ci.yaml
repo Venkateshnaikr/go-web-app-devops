@@ -1,0 +1,75 @@
+
+name: Go Web App CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      # Step 1: Get source code from GitHub
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      # Step 2: Install Go
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      # Step 3: Download Go dependencies
+      - name: Download Go dependencies
+        run: go mod download
+
+      # Step 4: Run Go tests
+      - name: Run Go tests
+        run: go test ./...
+
+      # Step 5: Build Go application
+      - name: Build Go application
+        run: go build -o go-web-app .
+
+
+  docker-build-and-push:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      # Step 1: Get source code
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      # Step 2: Authenticate with Azure using OIDC
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Step 3: Set up Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Step 4: Build and push Docker image to ACR
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: devopsproject1acr.azurecr.io/go-web-app:${{ github.sha }}
