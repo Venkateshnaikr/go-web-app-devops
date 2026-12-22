@@ -62,6 +62,10 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+# Step 3: Login to Azure Container Registry
+      - name: Login to ACR
+        run: az acr login --name devopsproject1acr      
+
       # Step 3: Set up Docker Buildx
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
