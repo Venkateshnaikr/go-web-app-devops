@@ -22,3 +22,6 @@ go.work
 go.work.sum
 # Compiled Go application binary
 /go-web-app
+# Generated OWASP ZAP files
+zap-report.html
+zap.yaml
