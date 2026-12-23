@@ -183,8 +183,11 @@ jobs:
       - name: Run OWASP ZAP baseline scan
         continue-on-error: true
         run: |
+          mkdir -p "$GITHUB_WORKSPACE/zap-output"
+          chmod 777 "$GITHUB_WORKSPACE/zap-output"
+
           docker run --rm \
-            -v "$GITHUB_WORKSPACE:/zap/wrk/:rw" \
+            -v "$GITHUB_WORKSPACE/zap-output:/zap/wrk/:rw" \
             zaproxy/zap-stable \
             zap-baseline.py \
             -t http://13.71.57.254/home \
@@ -195,6 +198,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zap-security-report
-          path: zap-report.html
+          path: zap-output/zap-report.html
           if-no-files-found: warn
           retention-days: 14
